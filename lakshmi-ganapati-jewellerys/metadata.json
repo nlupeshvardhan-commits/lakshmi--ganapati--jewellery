@@ -1,0 +1,8 @@
+{
+  "name": "Lakshmi Ganapati Jewellery",
+  "description": "Trust, Tradition, Quality — Fine Indian Gold and Silver Jewellery storefront with administrator-managed rates, price calculator, pre-booking, and shop management dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,517 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized shop administrator account record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 5
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "name", "createdAt"]
+    },
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Shop profile, contact configuration, Google Maps location, and tax/making charge defaults.",
+      "type": "object",
+      "properties": {
+        "shopName": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 2
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 2
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "openingHours": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "googleMapsUrl": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "googleMapsEmbedUrl": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "facebookUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "defaultGoldMakingPerGram": {
+          "type": "number"
+        },
+        "defaultSilverMakingPerGram": {
+          "type": "number"
+        },
+        "gstPercent": {
+          "type": "number"
+        },
+        "aboutHeadline": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "aboutStory": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "shopName",
+        "tagline",
+        "defaultGoldMakingPerGram",
+        "defaultSilverMakingPerGram",
+        "gstPercent",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "MetalRates": {
+      "title": "MetalRates",
+      "description": "Administrator-managed gold and silver rates in Indian Rupees.",
+      "type": "object",
+      "properties": {
+        "gold24K": {
+          "type": "number"
+        },
+        "gold22K": {
+          "type": "number"
+        },
+        "gold18K": {
+          "type": "number"
+        },
+        "silverPerGram": {
+          "type": "number"
+        },
+        "silverPer10g": {
+          "type": "number"
+        },
+        "silverPerKg": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "gold24K",
+        "gold22K",
+        "gold18K",
+        "silverPerGram",
+        "silverPer10g",
+        "silverPerKg",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Gold or silver jewellery catalogue item.",
+      "type": "object",
+      "properties": {
+        "productCode": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 2,
+          "pattern": "^[A-Za-z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 140,
+          "minLength": 2
+        },
+        "metalType": {
+          "type": "string",
+          "enum": ["gold", "silver"]
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 2
+        },
+        "purity": {
+          "type": "string",
+          "enum": ["24K", "22K", "18K", "999 Silver", "925 Sterling"]
+        },
+        "weightGrams": {
+          "type": "number"
+        },
+        "makingChargesPerGram": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500,
+          "minLength": 4
+        },
+        "images": {
+          "type": "array"
+        },
+        "availability": {
+          "type": "string",
+          "enum": ["Available", "Reserved", "Out of Stock"]
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "bestSeller": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "productCode",
+        "name",
+        "metalType",
+        "category",
+        "purity",
+        "weightGrams",
+        "makingChargesPerGram",
+        "description",
+        "images",
+        "availability",
+        "featured",
+        "bestSeller",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer jewellery pre-booking request requiring manual shop confirmation.",
+      "type": "object",
+      "properties": {
+        "bookingCode": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 6,
+          "pattern": "^LGJ-[A-Z0-9\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 140,
+          "minLength": 2
+        },
+        "metalType": {
+          "type": "string",
+          "enum": ["gold", "silver"]
+        },
+        "requiredWeightGrams": {
+          "type": "number"
+        },
+        "customerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 2
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20,
+          "minLength": 7
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "preferredDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "estimatedPriceInr": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending",
+            "Confirmed",
+            "Processing",
+            "Ready for Collection",
+            "Completed",
+            "Cancelled"
+          ]
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingCode",
+        "productId",
+        "productCode",
+        "productName",
+        "metalType",
+        "requiredWeightGrams",
+        "customerName",
+        "mobile",
+        "preferredDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingStatusLookup": {
+      "title": "BookingStatusLookup",
+      "description": "Public non-PII booking reference tracker keyed by bookingCode.",
+      "type": "object",
+      "properties": {
+        "bookingCode": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^LGJ-[A-Z0-9\\-]+$"
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "preferredDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Pending",
+            "Confirmed",
+            "Processing",
+            "Ready for Collection",
+            "Completed",
+            "Cancelled"
+          ]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["bookingCode", "productName", "preferredDate", "status", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Direct purchase or general customer contact enquiry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["purchase_enquiry", "contact"]
+        },
+        "productId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "productCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 2
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20,
+          "minLength": 7
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1500,
+          "minLength": 2
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Closed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["type", "name", "mobile", "message", "status", "createdAt", "updatedAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Private customer profile containing contact information.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 1
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Shop administrator accounts."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ShopSettings" },
+      "description": "Shop settings document (settings/shop)."
+    },
+    "/rates/{rateId}": {
+      "schema": { "$ref": "#/entities/MetalRates" },
+      "description": "Current active metal rates document (rates/current)."
+    },
+    "/rateHistory/{historyId}": {
+      "schema": { "$ref": "#/entities/MetalRates" },
+      "description": "Historical log of all administrator rate updates."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Jewellery product catalog."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer pre-bookings with PII."
+    },
+    "/bookingStatus/{bookingCode}": {
+      "schema": { "$ref": "#/entities/BookingStatusLookup" },
+      "description": "Non-PII booking status tracker keyed by bookingCode."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Direct purchase and contact enquiries."
+    },
+    "/customers/{uid}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Private customer profiles."
+    }
+  }
+}

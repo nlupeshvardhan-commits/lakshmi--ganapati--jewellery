@@ -1,0 +1,346 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'nlupeshvardhan@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Pillar 2: Standalone Validation Blueprints
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'name', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'name', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidShopSettings(data) {
+      return data.keys().hasAll([
+          'shopName', 'tagline', 'address', 'phone', 'whatsappNumber', 'email',
+          'openingHours', 'googleMapsUrl', 'googleMapsEmbedUrl', 'instagramUrl',
+          'facebookUrl', 'youtubeUrl', 'defaultGoldMakingPerGram',
+          'defaultSilverMakingPerGram', 'gstPercent', 'aboutHeadline',
+          'aboutStory', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'shopName', 'tagline', 'address', 'phone', 'whatsappNumber', 'email',
+          'openingHours', 'googleMapsUrl', 'googleMapsEmbedUrl', 'instagramUrl',
+          'facebookUrl', 'youtubeUrl', 'defaultGoldMakingPerGram',
+          'defaultSilverMakingPerGram', 'gstPercent', 'aboutHeadline',
+          'aboutStory', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.shopName is string && data.shopName.size() >= 2 && data.shopName.size() <= 120 &&
+        data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 120 &&
+        data.address is string && data.address.size() <= 600 &&
+        data.phone is string && data.phone.size() <= 30 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() <= 30 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.openingHours is string && data.openingHours.size() <= 200 &&
+        data.googleMapsUrl is string && data.googleMapsUrl.size() <= 2000 &&
+        data.googleMapsEmbedUrl is string && data.googleMapsEmbedUrl.size() <= 2500 &&
+        data.instagramUrl is string && data.instagramUrl.size() <= 300 &&
+        data.facebookUrl is string && data.facebookUrl.size() <= 300 &&
+        data.youtubeUrl is string && data.youtubeUrl.size() <= 300 &&
+        data.defaultGoldMakingPerGram is number && data.defaultGoldMakingPerGram >= 0 && data.defaultGoldMakingPerGram <= 100000 &&
+        data.defaultSilverMakingPerGram is number && data.defaultSilverMakingPerGram >= 0 && data.defaultSilverMakingPerGram <= 50000 &&
+        data.gstPercent is number && data.gstPercent >= 0 && data.gstPercent <= 50 &&
+        data.aboutHeadline is string && data.aboutHeadline.size() <= 200 &&
+        data.aboutStory is string && data.aboutStory.size() <= 4000 &&
+        data.updatedAt is timestamp &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidMetalRates(data) {
+      return data.keys().hasAll([
+          'gold24K', 'gold22K', 'gold18K',
+          'silverPerGram', 'silverPer10g', 'silverPerKg',
+          'note', 'updatedAt', 'updatedBy', 'updatedByEmail'
+        ]) &&
+        data.keys().hasOnly([
+          'gold24K', 'gold22K', 'gold18K',
+          'silverPerGram', 'silverPer10g', 'silverPerKg',
+          'note', 'updatedAt', 'updatedBy', 'updatedByEmail'
+        ]) &&
+        data.gold24K is number && data.gold24K >= 0 && data.gold24K <= 1000000 &&
+        data.gold22K is number && data.gold22K >= 0 && data.gold22K <= 1000000 &&
+        data.gold18K is number && data.gold18K >= 0 && data.gold18K <= 1000000 &&
+        data.silverPerGram is number && data.silverPerGram >= 0 && data.silverPerGram <= 100000 &&
+        data.silverPer10g is number && data.silverPer10g >= 0 && data.silverPer10g <= 1000000 &&
+        data.silverPerKg is number && data.silverPerKg >= 0 && data.silverPerKg <= 10000000 &&
+        data.note is string && data.note.size() <= 300 &&
+        data.updatedAt is timestamp &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.updatedByEmail is string && data.updatedByEmail.size() <= 160;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'productCode', 'name', 'metalType', 'category', 'purity',
+          'weightGrams', 'makingChargesPerGram', 'description', 'images',
+          'availability', 'featured', 'bestSeller', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'productCode', 'name', 'metalType', 'category', 'purity',
+          'weightGrams', 'makingChargesPerGram', 'description', 'images',
+          'availability', 'featured', 'bestSeller', 'createdAt', 'updatedAt'
+        ]) &&
+        data.productCode is string && data.productCode.size() >= 2 && data.productCode.size() <= 40 && data.productCode.matches('^[A-Za-z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+        data.metalType in ['gold', 'silver'] &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+        data.purity in ['24K', '22K', '18K', '999 Silver', '925 Sterling'] &&
+        data.weightGrams is number && data.weightGrams > 0 && data.weightGrams <= 100000 &&
+        data.makingChargesPerGram is number && data.makingChargesPerGram >= 0 && data.makingChargesPerGram <= 100000 &&
+        data.description is string && data.description.size() >= 4 && data.description.size() <= 1500 &&
+        data.images is list && data.images.size() >= 1 && data.images.size() <= 5 &&
+        data.images[0] is string && data.images[0].size() >= 1 && data.images[0].size() <= 1000 &&
+        data.availability in ['Available', 'Reserved', 'Out of Stock'] &&
+        data.featured is bool &&
+        data.bestSeller is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'bookingCode', 'productId', 'productCode', 'productName', 'metalType',
+          'requiredWeightGrams', 'customerUid', 'customerName', 'mobile', 'email',
+          'preferredDate', 'message', 'estimatedPriceInr', 'status', 'adminNote',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bookingCode', 'productId', 'productCode', 'productName', 'metalType',
+          'requiredWeightGrams', 'customerUid', 'customerName', 'mobile', 'email',
+          'preferredDate', 'message', 'estimatedPriceInr', 'status', 'adminNote',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.bookingCode is string && data.bookingCode.size() >= 6 && data.bookingCode.size() <= 40 && data.bookingCode.matches('^LGJ-[A-Z0-9\\-]+$') &&
+        data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128 && data.productId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.productCode is string && data.productCode.size() >= 1 && data.productCode.size() <= 40 &&
+        data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 140 &&
+        data.metalType in ['gold', 'silver'] &&
+        data.requiredWeightGrams is number && data.requiredWeightGrams > 0 && data.requiredWeightGrams <= 100000 &&
+        data.customerUid is string && data.customerUid.size() <= 128 &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+        data.mobile is string && data.mobile.size() >= 7 && data.mobile.size() <= 20 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.preferredDate is string && data.preferredDate.size() >= 4 && data.preferredDate.size() <= 20 &&
+        data.message is string && data.message.size() <= 1000 &&
+        data.estimatedPriceInr is number && data.estimatedPriceInr >= 0 && data.estimatedPriceInr <= 1000000000 &&
+        data.status in ['Pending', 'Confirmed', 'Processing', 'Ready for Collection', 'Completed', 'Cancelled'] &&
+        data.adminNote is string && data.adminNote.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBookingStatusLookup(data) {
+      return data.keys().hasAll(['bookingCode', 'productName', 'preferredDate', 'status', 'updatedAt']) &&
+        data.keys().hasOnly(['bookingCode', 'productName', 'preferredDate', 'status', 'updatedAt']) &&
+        data.bookingCode is string && data.bookingCode.size() >= 6 && data.bookingCode.size() <= 40 && data.bookingCode.matches('^LGJ-[A-Z0-9\\-]+$') &&
+        data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 140 &&
+        data.preferredDate is string && data.preferredDate.size() >= 4 && data.preferredDate.size() <= 20 &&
+        data.status in ['Pending', 'Confirmed', 'Processing', 'Ready for Collection', 'Completed', 'Cancelled'] &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'type', 'productId', 'productCode', 'productName',
+          'name', 'mobile', 'email', 'subject', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'type', 'productId', 'productCode', 'productName',
+          'name', 'mobile', 'email', 'subject', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.type in ['purchase_enquiry', 'contact'] &&
+        data.productId is string && data.productId.size() <= 128 &&
+        data.productCode is string && data.productCode.size() <= 40 &&
+        data.productName is string && data.productName.size() <= 140 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.mobile is string && data.mobile.size() >= 7 && data.mobile.size() <= 20 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.subject is string && data.subject.size() <= 160 &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 1500 &&
+        data.status in ['New', 'Contacted', 'Closed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomerProfile(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'phone', 'address', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'address', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == request.auth.uid &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() <= 20 &&
+        data.address is string && data.address.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Admins
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create, update: if isValidId(uid) && isAdmin() && isValidAdminUser(incoming());
+      allow delete: if isValidId(uid) && isAdmin() && uid != request.auth.uid;
+    }
+
+    // Shop Settings
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidShopSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Current Metal Rates
+    match /rates/{rateId} {
+      allow get: if isValidId(rateId);
+      allow create, update: if isValidId(rateId) && isAdmin() && isValidMetalRates(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Rate History
+    match /rateHistory/{historyId} {
+      allow get: if isValidId(historyId);
+      allow list: if true;
+      allow create: if isValidId(historyId) && isAdmin() && isValidMetalRates(incoming()) && incoming().updatedAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Products Catalog
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isAdmin() && isValidProduct(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) && isAdmin() && isValidProduct(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Bookings (PII protected)
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && (isAdmin() || (isSignedIn() && existing().customerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().customerUid == request.auth.uid);
+      allow create: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        bookingId == incoming().bookingCode &&
+        incoming().status == 'Pending' &&
+        incoming().adminNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        ((isSignedIn() && incoming().customerUid == request.auth.uid) || (!isSignedIn() && incoming().customerUid == ''));
+      allow update: if isValidId(bookingId) && isValidBooking(incoming()) && (
+        (isAdmin() && incoming().bookingCode == existing().bookingCode && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time) ||
+        (
+          isSignedIn() &&
+          existing().customerUid == request.auth.uid &&
+          existing().status == 'Pending' &&
+          incoming().status == 'Cancelled' &&
+          incoming().bookingCode == existing().bookingCode &&
+          incoming().customerUid == existing().customerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    // Non-PII Booking Status Tracker (keyed by bookingCode)
+    match /bookingStatus/{bookingCode} {
+      allow get: if isValidId(bookingCode);
+      allow create: if isValidId(bookingCode) &&
+        isValidBookingStatusLookup(incoming()) &&
+        bookingCode == incoming().bookingCode &&
+        incoming().status == 'Pending' &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookings/$(bookingCode));
+      allow update: if isValidId(bookingCode) && isValidBookingStatusLookup(incoming()) && (
+        (isAdmin() && incoming().bookingCode == existing().bookingCode && incoming().updatedAt == request.time) ||
+        (
+          isSignedIn() &&
+          get(/databases/$(database)/documents/bookings/$(bookingCode)).data.customerUid == request.auth.uid &&
+          existing().status == 'Pending' &&
+          incoming().status == 'Cancelled' &&
+          incoming().bookingCode == existing().bookingCode &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(bookingCode) && isAdmin();
+    }
+
+    // Direct Purchase & Contact Enquiries (PII protected)
+    match /enquiries/{enquiryId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(enquiryId) &&
+        isAdmin() &&
+        isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Private Customer Profiles (PII isolated)
+    match /customers/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) &&
+        isVerifiedUser() &&
+        request.auth.uid == uid &&
+        isValidCustomerProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) && (
+        (isAdmin() && isValidCustomerProfile(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time) ||
+        (
+          isVerifiedUser() &&
+          request.auth.uid == uid &&
+          isValidCustomerProfile(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'phone', 'address', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}
